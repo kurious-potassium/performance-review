@@ -119,3 +119,7 @@ Read [the complete file-by-file walkthrough](JAVA_NOTES.md#complete-project-walk
 This is a submission-ready backend demonstration, not a claim of a production security/compliance review. Compose uses Temporal's persistent development server and a local mail catcher. Use a managed/production Temporal service, real SMTP with TLS, HTTPS, an external identity provider or hardened authentication, backups, secret management, rate limiting and deployment monitoring for production. Run one application/dispatcher instance with this configuration. See ARCHITECTURE.md for delivery semantics and scaling limitations.
 
 The original technology syllabus is broader than this application. GraphQL, JPA lessons, microservices/Eureka/Gateway, Redis, Kafka, Vault, Config, MapStruct/Lombok and several advanced Temporal topics remain explicitly tracked rather than being represented as completed.
+
+## Postman collection
+
+Import the [API collection](postman/performance-review.postman_collection.json) and [environment template](postman/local.postman_environment.json). Follow the [Postman guide](postman/README.md) to run 43 ordered requests covering the full review flow. The shared templates contain no credentials.

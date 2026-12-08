@@ -229,3 +229,6 @@ Still pending: Java 25 examples and remaining Java fundamentals, GraphQL, JPA le
 
 ## Code-reading explanation pass
 Added file-level/method-level comments across the Java sources and tests, plus configuration/script comments. JAVA_NOTES.md contains a complete structure, syntax, data-model and request/workflow walkthrough. No learner mastery state is advanced merely because explanations were provided. Next teaching focus: trace the command transaction and explain the distinction between locking, versions and idempotency.
+
+## Postman demo — 2026-12-08
+Shareable collection implemented: 43 requests and 61 assertions verified against the local backend using a temporary Node compatibility runner (not Postman/Newman). Covers all implemented REST endpoints, seven command actions, return/resubmission, idempotent retry, version conflicts, permissions, locking and audit. Learner understanding remains unconfirmed.
