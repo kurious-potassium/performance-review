@@ -1,0 +1,82 @@
+# Container service names are DNS names on the Compose network.
+# .env is used by Compose interpolation; only environment entries below reach each container.
+services:
+  postgres:
+    image: postgres:17.5-alpine
+    environment:
+      POSTGRES_DB: performance_review
+      POSTGRES_USER: review
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Run python3 scripts/setup_env.py first}
+    # host-address:host-port:container-port. Only the host port changes on a local conflict.
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    # Named volumes survive docker compose down. Removing volumes deliberately destroys their data.
+    volumes:
+      - review-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U review -d performance_review"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  # One-shot volume ownership preparation; Exited (0) is success, not a failed service.
+  temporal-volume-init:
+    image: temporalio/temporal:1.10.1
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["chown 1000:1000 /data"]
+    volumes:
+      - temporal-data:/data
+  # Development Temporal server with persistent SQLite history and bundled UI.
+  # Production deployments use an appropriately operated Temporal service instead.
+  temporal:
+    image: temporalio/temporal:1.10.1
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/data/temporal.db"]
+    ports:
+      - "127.0.0.1:7233:7233"
+      - "127.0.0.1:8233:8233"
+    volumes:
+      - temporal-data:/data
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      temporal-volume-init:
+        condition: service_completed_successfully
+  # Local mail catcher: SMTP on 1025, browser inbox on 8025. It is not an external email provider.
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+  # One Java application hosts both HTTP endpoints and Temporal workers.
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Within a container, localhost would mean that container itself: use service names.
+      DATABASE_R2DBC_URL: r2dbc:postgresql://postgres:5432/performance_review
+      DATABASE_JDBC_URL: jdbc:postgresql://postgres:5432/performance_review
+      DATABASE_USER: review
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Run setup_env.py}
+      JWT_SECRET: ${JWT_SECRET:?Run setup_env.py}
+      BOOTSTRAP_ENABLED: "true"
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:?Run setup_env.py}
+      TEMPORAL_ADDRESS: temporal:7233
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      REMINDER_SECONDS: "60"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    # Restart after process failure; database migrations/seeding are designed for repeat startup.
+    restart: unless-stopped
+volumes:
+  review-db:
+  temporal-data:

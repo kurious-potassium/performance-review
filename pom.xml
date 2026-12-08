@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Boot parent manages compatible library/plugin versions; this is not a runtime dependency itself. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.10</version>
+        <relativePath/>
+    </parent>
+
+    <!-- Maven coordinates identify our artifact, roughly the package identity in package.json. -->
+    <groupId>com.example</groupId>
+    <artifactId>performance-review</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>Performance Review Management System</name>
+    <description>Incremental Java 17 and Spring Boot learning project</description>
+
+    <!-- Compile for Java 17; select a Java 17 runtime with JAVA_HOME separately. -->
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <!-- Starters bring related libraries transitively. test scope is excluded from the runtime JAR. -->
+    <dependencies>
+        <!-- Reactive HTTP routing, codecs and embedded Reactor Netty. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+        <!-- JUnit and focused WebFlux test infrastructure. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Reactive database access and transaction/pool infrastructure; our services use DatabaseClient. -->
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-r2dbc</artifactId></dependency>
+        <!-- Non-blocking PostgreSQL driver used for API persistence. -->
+        <dependency><groupId>org.postgresql</groupId><artifactId>r2dbc-postgresql</artifactId></dependency>
+        <!-- Blocking JDBC driver used only by startup Flyway migrations, not by request handlers. -->
+        <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+        <!-- Migration engine and migration checksum validation. -->
+        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
+        <!-- Flyway PostgreSQL database support. -->
+        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId></dependency>
+        <!-- Reactive authentication/security infrastructure and password encoding. -->
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
+        <!-- Bearer JWT verification support; does not create a full OAuth2 authorization server. -->
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-oauth2-resource-server</artifactId></dependency>
+        <!-- Jakarta Bean Validation for request DTO constraints. -->
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
+        <!-- Operational health and management endpoints. -->
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+        <!-- JavaMailSender for synchronous SMTP inside Activities. -->
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-mail</artifactId></dependency>
+        <!-- OpenAPI schema and Swagger UI; explicit version compatible with Boot 4.0. -->
+        <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webflux-ui</artifactId><version>3.0.3</version></dependency>
+        <!-- Workflow/Activity/client/worker SDK; worker code runs inside this application. -->
+        <dependency><groupId>io.temporal</groupId><artifactId>temporal-sdk</artifactId><version>1.31.0</version></dependency>
+        <!-- In-process Temporal test service and virtual-time testing. -->
+        <dependency><groupId>io.temporal</groupId><artifactId>temporal-testing</artifactId><version>1.31.0</version><scope>test</scope></dependency>
+        <!-- Reactor test utilities are available; dedicated StepVerifier exercises remain pending. -->
+        <dependency><groupId>io.projectreactor</groupId><artifactId>reactor-test</artifactId><scope>test</scope></dependency>
+    </dependencies>
+
+    <!-- Boot plugin repackages compiled classes and runtime dependencies into an executable JAR. -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
